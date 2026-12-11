@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadence &amp; Co. | Build Your Vest</title>
+    <style>
+    body {
+        margin: 0;
+        background: #f5f1e9;
+        color: #263b32;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+    }
+
+    header {
+        padding: 36px 20px;
+        background: #263b32;
+        color: white;
+        text-align: center;
+    }
+
+    header a {
+        color: white;
+    }
+
+    main {
+        max-width: 760px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    fieldset {
+        margin: 24px 0;
+        padding: 24px;
+        border: 1px solid #b9c5b4;
+        border-radius: 12px;
+        background: white;
+    }
+
+    legend {
+        font-weight: bold;
+    }
+
+    label {
+        display: inline-block;
+        padding: 8px 0;
+        cursor: pointer;
+    }
+
+    input {
+        accent-color: #365b44;
+    }
+
+    button {
+        padding: 12px 18px;
+        margin: 4px;
+        border: 0;
+        border-radius: 8px;
+        background: #263b32;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #42644e;
+    }
+
+    #form-message {
+        font-weight: bold;
+    }
+
+    #result {
+        margin-top: 30px;
+        padding: 24px;
+        border: 2px solid #365b44;
+        border-radius: 12px;
+        background: white;
+    }
+    #result-image {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border-radius: 12px;
+    margin: 16px 0;
+}
+</style>
+</head>
+<body>
+    <header>
+        <h1>Build Your Cadence Vest</h1>
+        <p>Choose your style and the features that matter most.</p>
+        <a href="scratch.html">Back to the design process</a>
+    </header>
+
+    <main>
+        <p>
+            Explore a product concept. Your selections describe
+            your preferences, not a purchase or guaranteed fit.
+        </p>
+        <form id="vest-form">
+    <fieldset>
+        <legend>1. Choose your style</legend>
+
+        <label>
+            <input type="radio" name="style" value="Chocolate Dot" required>
+            Chocolate Dot — brown with cream dots
+        </label>
+        <br>
+
+        <label>
+            <input type="radio" name="style" value="Stone Marble">
+            Stone Marble — cream with a gray pattern
+        </label>
+        <br>
+
+        <label>
+            <input type="radio" name="style" value="Sage Lace">
+            Sage Lace — sage green with lace trim
+        </label>
+    </fieldset>
+
+    <fieldset>
+        <legend>2. Choose your top three features</legend>
+
+        <label>
+            <input type="checkbox" name="feature" value="Cute colors and styling">
+            Cute colors and styling
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" name="feature" value="Lightweight, durable fabric">
+            Lightweight, durable fabric
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" name="feature" value="Water-bottle holders">
+            Water-bottle holders
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" name="feature" value="Secure phone storage">
+            Secure phone storage
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" name="feature" value="Comfortable, adjustable fit">
+            Comfortable, adjustable fit
+        </label>
+    </fieldset>
+
+    <p id="form-message" role="status"></p>
+
+    <button type="submit">Create my vest concept</button>
+    <button type="reset">Start over</button>
+</form>
+
+<section id="result" hidden aria-live="polite">
+    <h2>Your Vest Concept</h2>
+    <img id="result-image" alt="" hidden>
+    <p id="selected-style"></p>
+    <ul id="selected-features"></ul>
+</section>
+    </main>
+    <script>
+    const form = document.getElementById("vest-form");
+    const message = document.getElementById("form-message");
+    const result = document.getElementById("result");
+    const styleOutput = document.getElementById("selected-style");
+    const featureOutput = document.getElementById("selected-features");
+    const resultImage = document.getElementById("result-image");
+
+    form.addEventListener("change", function () {
+        result.hidden = true;
+
+        const count = form.querySelectorAll(
+            'input[name="feature"]:checked'
+        ).length;
+
+        message.textContent = count + " of 3 features selected.";
+    });
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const style = form.querySelector('input[name="style"]:checked');
+        const features = form.querySelectorAll(
+            'input[name="feature"]:checked'
+        );
+
+        if (features.length !== 3) {
+            message.textContent = "Please choose exactly three features.";
+            result.hidden = true;
+            return;
+        }
+
+        styleOutput.textContent = "Style: " + style.value;
+        const photos = {
+    "Chocolate Dot": "images/chocolate-dot.png",
+    "Stone Marble": "images/stone-marble.png"
+};
+
+const backgrounds = {
+    "Chocolate Dot": "#f3e9df",
+    "Stone Marble": "#f1f0eb",
+    "Sage Lace": "#dfe7d8"
+};
+
+result.style.backgroundColor = backgrounds[style.value];
+
+if (photos[style.value]) {
+    resultImage.src = photos[style.value];
+    resultImage.alt = style.value + " vest design reference";
+    resultImage.hidden = false;
+} else {
+    resultImage.hidden = true;
+    resultImage.removeAttribute("src");
+    styleOutput.textContent =
+        "Style: Sage Lace — sage-color concept preview; photo unavailable.";
+}
+        featureOutput.replaceChildren();
+
+        features.forEach(function (feature) {
+            const item = document.createElement("li");
+            item.textContent = feature.value;
+            featureOutput.appendChild(item);
+        });
+
+        message.textContent = "Your concept is ready!";
+        result.hidden = false;
+        result.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    form.addEventListener("reset", function () {
+        message.textContent = "";
+        styleOutput.textContent = "";
+        featureOutput.replaceChildren();
+        result.hidden = true;
+    });
+</script>
+</body>
+</html>
